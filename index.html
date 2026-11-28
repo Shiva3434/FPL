@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Play a multiplayer Friends Premium League auction with friends." />
+    <title>FPL | Friends Premium League</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="config.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#">F<span>PL</span></a>
+      <div class="room-meta">
+        <span class="live-dot"></span>
+        <span>ROOM —</span>
+        <button class="ghost-button audio-toggle" id="audioToggle" type="button" aria-pressed="true">🔊 Audio on</button>
+        <button class="ghost-button" id="copyRoom">Copy code</button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <div class="auction-countdown" id="auctionCountdown" hidden>
+        <span>AUCTION STARTING</span>
+        <strong id="auctionCount">3</strong>
+      </div>
+      <section class="auction-arena" id="auctionArena" hidden>
+        <div class="arena-heading">
+          <div>
+            <p class="eyebrow">AUCTION FLOOR · LIVE</p>
+            <h2>FPL Auction Arena</h2>
+          </div>
+          <div class="bid-status">
+            <span>LOT</span>
+            <strong id="lotNumber">1 / 51</strong>
+          </div>
+          <button class="ghost-button" id="resetAuction">Exit auction</button>
+        </div>
+        <div class="auction-lanes" id="auctionLanes"></div>
+        <div class="commentary-strip">
+          <span class="live-badge">LIVE</span>
+          <p id="commentaryText">Auctioneer: The next set is ready. Let's begin.</p>
+        </div>
+        <div class="bid-history-panel">
+          <span class="muted-label">BID RAISES</span>
+          <div class="bid-history" id="bidHistory">
+            <span>No bids yet</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="game-lobby" id="lobbyHero">
+        <aside class="game-lobby-left">
+          <p class="eyebrow">MULTIPLAYER ROOM</p>
+          <h1>Choose<br />how you<br />want to play</h1>
+        </aside>
+        <div class="game-lobby-modes" role="radiogroup" aria-label="Game mode">
+          <button class="game-mode-card active" data-mode="solo" role="radio" aria-checked="true">
+            <span>01</span><b>Play<br />with AI</b><small>1 HUMAN<br />9 AI TEAMS</small>
+          </button>
+          <button class="game-mode-card" data-mode="create" role="radio" aria-checked="false">
+            <span>02</span><b>Create<br />room</b><small>FRIENDS JOIN<br />AI FILLS EMPTY</small>
+          </button>
+          <button class="game-mode-card" data-mode="join" role="radio" aria-checked="false">
+            <span>03</span><b>Join<br />room</b><small>ENTER FRIEND'S<br />ROOM CODE</small>
+          </button>
+        </div>
+        <div class="game-lobby-right">
+          <p class="eyebrow" id="lobbyStepTitle">STEP 1 — CHOOSE A MODE</p>
+          <label class="lobby-field" id="playerNameField" for="playerNameInput" hidden>Player name
+            <input id="playerNameInput" type="text" maxlength="30" value="Player" />
+          </label>
+          <div class="room-fields game-room-fields">
+            <label class="lobby-field" id="roomCodeField" for="roomCodeInput" hidden>Room code
+              <input id="roomCodeInput" type="text" maxlength="8" placeholder="Enter code" />
+            </label>
+            <button class="lobby-action secondary" id="createRoom" hidden>Create room</button>
+            <button class="lobby-action primary" id="joinRoom" hidden>Join room</button>
+            <button class="lobby-action secondary" id="backFromRoomConfig" type="button" hidden>Back to modes</button>
+          </div>
+          <button class="lobby-action primary" id="continueMode">Continue</button>
+          <p class="room-status" id="roomStatus">Choose a team to begin.</p>
+        </div>
+        <div class="team-choice-panel" id="teamChoicePanel" hidden>
+          <div class="team-choice-heading">
+            <div><p class="eyebrow">STEP 2 — SELECT YOUR TEAM</p><h2 id="selectedTeamTitle">Mumbai Indians</h2></div>
+            <div class="team-choice-actions">
+              <span class="pool-label">MEGA AUCTION · MIXED PLAYER POOL</span>
+              <button class="ghost-button" id="copyInviteLink" type="button" hidden>Copy invite link</button>
+              <button class="ghost-button" id="backToModes" hidden>Back to modes</button>
+            </div>
+          </div>
+          <div class="team-choice-grid" id="teamChoiceGrid"></div>
+          <select id="teamSelect" hidden>
+            <option value="MI">Mumbai Indians</option><option value="CSK">Chennai Super Kings</option><option value="RCB">Royal Challengers Bengaluru</option><option value="KKR">Kolkata Knight Riders</option><option value="SRH">Sunrisers Hyderabad</option><option value="DC">Delhi Capitals</option><option value="RR">Rajasthan Royals</option><option value="PBKS">Punjab Kings</option><option value="GT">Gujarat Titans</option><option value="LSG">Lucknow Super Giants</option>
+          </select>
+          <button class="lobby-action primary start-auction" id="startAuction">Start auction</button>
+        </div>
+      </section>
+
+      <section class="panel player-directory" id="lobbyDirectory" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">PLAYER POOL</p>
+            <h3>Search auction players</h3>
+          </div>
+          <span class="queue-count" id="directoryCount">272 players</span>
+        </div>
+        <div class="directory-tools">
+          <input id="playerSearch" type="search" placeholder="Search player name" />
+          <select id="nationFilter" aria-label="Filter by nation">
+            <option value="ALL">All nations</option>
+            <option value="INDIA">India</option>
+            <option value="OVERSEAS">Overseas</option>
+          </select>
+        </div>
+        <div class="directory-list" id="directoryList"></div>
+      </section>
+
+      <section class="auction-layout" id="auctionLayout" hidden>
+        <div class="main-column">
+          <article class="player-card">
+            <div class="player-card-top">
+              <span class="auction-label">NOW ON THE BLOCK</span>
+              <span class="timer" id="timer">00:18</span>
+            </div>
+            <div class="player-details">
+              <div class="player-avatar" id="playerAvatar">AR</div>
+              <div>
+                <p class="player-role" id="playerRole">ALL-ROUNDER · INDIA</p>
+                <h2 id="playerName">Arjun Rao</h2>
+                <p class="player-meta" id="playerMeta">Right-hand bat · Right-arm medium</p>
+              </div>
+              <div class="base-price">
+                <span>BASE PRICE</span>
+                <strong id="basePrice">₹2.00 Cr</strong>
+              </div>
+            </div>
+            <div class="current-bid">
+              <div>
+                <span class="muted-label">CURRENT BID</span>
+                <strong id="currentBid">₹2.00 Cr</strong>
+              </div>
+              <span class="highest-bidder" id="highestBidder">No bids yet</span>
+            </div>
+            <div class="bid-controls">
+              <button class="bid-button" data-increment="0.25">Bid ₹0.25 Cr</button>
+              <button class="bid-button" data-increment="0.50">Bid ₹0.50 Cr</button>
+              <button class="bid-button hot" data-increment="1.00">Bid ₹1.00 Cr</button>
+            </div>
+            <button class="sell-button pass-button" id="passBidding">Stop bidding</button>
+            <button class="sell-button" id="closeBidding">Close bidding</button>
+            <p class="auction-message" id="auctionMessage">Choose a bid to make an offer for this player.</p>
+          </article>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">AUCTION QUEUE</p>
+                <h3>Players waiting</h3>
+              </div>
+              <span class="queue-count" id="queueCount">05 players</span>
+            </div>
+            <div class="queue" id="queue"></div>
+          </article>
+        </div>
+
+        <aside class="side-column">
+          <article class="panel room-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">ROOM STATUS</p>
+                <h3>Managers</h3>
+              </div>
+              <span class="online-count" id="onlineCount">1/10</span>
+            </div>
+            <div class="manager-list" id="managerList">
+              <div class="manager"><span class="team-badge blue" id="managerBadge">MI</span><span><b>You</b><small id="managerTeam">Mumbai · ₹125 Cr</small></span><i class="you-tag">YOU</i></div>
+              <div class="manager"><span class="team-badge purple">KKR</span><span><b>AI Manager</b><small>Kolkata · ₹125 Cr</small></span><i class="ai-tag">AI</i></div>
+              <div class="manager"><span class="team-badge red">RCB</span><span><b>AI Manager</b><small>Bengaluru · ₹125 Cr</small></span><i class="ai-tag">AI</i></div>
+              <div class="manager"><span class="team-badge orange">SRH</span><span><b>AI Manager</b><small>Hyderabad · ₹125 Cr</small></span><i class="ai-tag">AI</i></div>
+              <div class="manager"><span class="team-badge green">CSK</span><span><b>AI Manager</b><small>Chennai · ₹125 Cr</small></span><i class="ai-tag">AI</i></div>
+            </div>
+            <button class="invite-button" id="inviteButton">＋ Invite friends</button>
+          </article>
+
+          <article class="panel purse-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">YOUR TEAM</p>
+                <h3 id="yourTeamName">Mumbai Indians</h3>
+              </div>
+              <span class="team-badge blue large" id="yourTeamBadge">MI</span>
+            </div>
+            <div class="purse-value"><strong id="purse">₹125.00</strong><span>Cr remaining</span></div>
+            <div class="progress"><span id="purseProgress"></span></div>
+            <div class="squad-summary"><span><b id="squadCount">0</b> / 25 players · 18 min</span><span>Max 8 overseas</span></div>
+            <h4 class="subheading">Purchased players</h4>
+            <div class="purchased-squad" id="purchasedSquad">
+              <p class="auction-message">No players purchased yet.</p>
+            </div>
+          </article>
+        </aside>
+      </section>
+
+      <section class="results panel" id="resultsPanel" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">AUCTION COMPLETE</p>
+            <h3 id="resultsTeamName">Your final squad</h3>
+          </div>
+          <strong class="rating" id="teamRating">0 OVR</strong>
+        </div>
+        <div class="results-summary">
+          <div><span>REMAINING PURSE</span><strong id="resultsPurse">₹125.00 Cr</strong></div>
+          <div><span>SQUAD SIZE</span><strong id="resultsSquadSize">0 players</strong></div>
+          <div><span>OVERSEAS</span><strong id="resultsOverseas">0 / 8</strong></div>
+          <div><span>INDIAN</span><strong id="resultsIndian">0 players</strong></div>
+        </div>
+        <p class="validation-message" id="resultsValidation"></p>
+        <h4 class="subheading">Suggested playing XI</h4>
+        <div class="final-squad" id="bestXI"></div>
+        <h4 class="subheading">Full squad</h4>
+        <div class="final-squad" id="finalSquad"></div>
+        <h4 class="subheading">Auction squad standings</h4>
+        <div class="standings" id="standings"></div>
+        <button class="button primary export-button" id="exportResults">Download auction summary</button>
+      </section>
+    </main>
+    <dialog class="leave-room-dialog" id="leaveRoomDialog" aria-labelledby="leaveRoomTitle" aria-describedby="leaveRoomMessage">
+      <form method="dialog">
+        <p class="eyebrow">LEAVE ROOM</p>
+        <h2 id="leaveRoomTitle">Go back to modes?</h2>
+        <p id="leaveRoomMessage"></p>
+        <div class="leave-room-dialog-actions">
+          <button class="leave-room-no" value="no" autofocus>No</button>
+          <button class="leave-room-yes" value="yes">Yes</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="script.js"></script>
+  </body>
+</html>
